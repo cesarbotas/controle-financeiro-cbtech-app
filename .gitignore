@@ -121,3 +121,29 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Assinatura e credenciais de lojas (NUNCA versionar)
+android/key.properties
+android/app/release.keystore
+*.keystore
+play-service-account.json
+*.p8
+*.p12
+*.mobileprovision
+
+# IDE
+.idea/
