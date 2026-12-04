@@ -4,6 +4,9 @@ Estado do repo: pipeline `android-release.yml` pronto (build AAB + deploy via
 service account, faixa interna por padrão em tag). Versão já em `1.0.0+1`.
 Falta tudo que é setup manual (keystore, secrets, Play Console, listing).
 
+> Passo a passo detalhado, separado por partes:
+> [`passo-a-passo/`](passo-a-passo/README.md)
+
 ## Decisão 0 — applicationId (BLOQUEANTE, decidir antes de tudo)
 
 RESOLVIDO: PR `chore/application-id-limpo` muda o ID para
@@ -58,11 +61,9 @@ keytool -genkey -v -keystore release.keystore \
 
 ## Fase 4 — Release
 
-- [ ] Merge do PR aberto (branch atual: `feature/CriacaoRulesetTerraform`)
-      para a `main`
-- [ ] Confirmar versão `1.0.0+1` no `pubspec.yaml` (ok) e `versionCode` via
-      `flutter build appbundle --release` local (opcional, valida assinatura
-      com `key.properties` local)
+- [ ] Merge do PR `chore/application-id-limpo` na `main` (a branch
+      `feature/CriacaoRulesetTerraform` já está merged via PR #3)
+- [ ] Confirmar versão `1.0.0+1` no `pubspec.yaml` (ok)
 - [ ] `git tag v1.0.0 && git push origin v1.0.0`
 - [ ] Acompanhar run do `android-release.yml` (build → publish na faixa
       **internal**)
