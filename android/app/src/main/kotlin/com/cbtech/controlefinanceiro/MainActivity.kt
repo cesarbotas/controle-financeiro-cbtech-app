@@ -1,4 +1,4 @@
-package com.cbtech.controlefinanceiro.controle_financeiro
+package com.cbtech.controlefinanceiro
 
 import io.flutter.embedding.android.FlutterActivity
 
