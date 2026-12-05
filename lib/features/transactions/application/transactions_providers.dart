@@ -209,6 +209,81 @@ class TransactionsNotifier extends StateNotifier<TransactionsState> {
     await _ref.read(accountsNotifierProvider.notifier).loadData();
   }
 
+  Future<void> updateTransaction({
+    required TransactionEntity transaction,
+    required String accountId,
+    required String categoryId,
+    required TransactionType type,
+    required int amount,
+    required String description,
+    required TransactionStatus status,
+    DateTime? competenceDate,
+    ExpenseType? expenseType,
+    String? notes,
+  }) async {
+    final old = state.transactions.firstWhere((t) => t.id == transaction.id);
+    final accounts = _ref.read(accountsNotifierProvider).accounts;
+    final accountsNotifier = _ref.read(accountsNotifierProvider.notifier);
+
+    final oldAccount = accounts.firstWhere((a) => a.id == old.accountId);
+    final newAccount = accounts.firstWhere((a) => a.id == accountId);
+
+    // Saldo da conta antiga revertendo o efeito da transação original.
+    int revertedOldBalance = oldAccount.currentBalance;
+    if (old.status == TransactionStatus.paid) {
+      revertedOldBalance += old.type == TransactionType.income
+          ? -old.amount
+          : old.amount;
+    }
+
+    // Novo saldo a ser gravado (passado ao repositório junto com a transação).
+    int? newAccountBalance;
+    if (old.accountId == accountId) {
+      // Mesma conta: aplica o novo efeito sobre o saldo revertido.
+      if (status == TransactionStatus.paid) {
+        newAccountBalance = revertedOldBalance +
+            (type == TransactionType.income ? amount : -amount);
+      } else {
+        newAccountBalance = revertedOldBalance;
+      }
+    } else {
+      // Conta diferente: reverter na antiga, aplicar na nova.
+      await accountsNotifier
+          .updateAccount(oldAccount.copyWith(currentBalance: revertedOldBalance));
+
+      int newBalance = newAccount.currentBalance;
+      if (status == TransactionStatus.paid) {
+        newBalance +=
+            type == TransactionType.income ? amount : -amount;
+      }
+      newAccountBalance = newBalance;
+    }
+
+    final updated = transaction.copyWith(
+      accountId: accountId,
+      categoryId: categoryId,
+      type: type,
+      amount: amount,
+      description: description,
+      competenceDate: competenceDate ?? transaction.competenceDate,
+      status: status,
+      expenseType: expenseType,
+      notes: notes,
+      updatedAt: DateTime.now(),
+      paymentDate: status == TransactionStatus.paid
+          ? (transaction.paymentDate ?? DateTime.now())
+          : null,
+    );
+
+    await _transactionRepository.updateTransaction(
+      updated,
+      accountNewBalance: newAccountBalance,
+    );
+
+    await loadTransactions();
+    await _ref.read(accountsNotifierProvider.notifier).loadData();
+  }
+
   Future<void> markAsPaid(String transactionId) async {
     final tx = state.transactions.firstWhere((t) => t.id == transactionId);
     if (tx.status == TransactionStatus.paid) return;

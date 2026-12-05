@@ -301,7 +301,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           tx.description,
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        subtitle: Text('${category.name} • ${account.name}'),
+        subtitle: Text(
+            '${category.name} • ${account.name} • ${DateFormat('dd/MM').format(tx.competenceDate)}'),
         trailing: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.end,

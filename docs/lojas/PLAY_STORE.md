@@ -44,10 +44,8 @@ Repo → Settings → Secrets and variables → Actions:
 
 ## 5. Configurar identidade do app
 
-O applicationId é `com.cbtech.controlefinanceiro.controle_financeiro`
-(`android/app/build.gradle.kts`). Se preferir um ID mais curto (ex.:
-`com.cbtech.controlefinanceiro`), mude **antes** do primeiro upload — depois
-não pode mais trocar.
+O applicationId agora é `com.cbtech.controlefinanceiro` (ID limpo, definido
+antes do primeiro upload — o Google não permite trocar depois).
 
 ## 6. Store listing (uma vez)
 

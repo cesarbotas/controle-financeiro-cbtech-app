@@ -7,6 +7,7 @@ abstract class ICreditCardRepository {
   Future<void> updateCreditCard(CreditCard card);
   Future<void> archiveCreditCard(String id);
   Future<void> createPurchase(CreditCardPurchase purchase, List<PurchaseInstallment> installments);
+  Future<void> updatePurchase(CreditCardPurchase purchase);
   Future<List<CreditCardPurchase>> getPurchasesForCard(String creditCardId);
   Future<List<PurchaseInstallment>> getInstallmentsForPurchase(String purchaseId);
   Future<void> deleteCreditCard(String creditCardId);
