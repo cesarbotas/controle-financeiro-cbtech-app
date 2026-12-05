@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:controle_financeiro/core/utils/currency_formatter.dart';
 import 'package:controle_financeiro/features/transactions/application/transactions_providers.dart';
 import 'package:controle_financeiro/features/categories/domain/entities/category.dart';
 import 'package:controle_financeiro/features/credit_cards/application/credit_cards_providers.dart';
 import 'package:controle_financeiro/features/credit_cards/domain/entities/credit_card.dart';
+import 'package:controle_financeiro/features/credit_cards/domain/entities/invoice.dart';
 
 class CreditCardPurchaseFormScreen extends ConsumerStatefulWidget {
-  const CreditCardPurchaseFormScreen({super.key, this.initialCardId});
+  const CreditCardPurchaseFormScreen({
+    super.key,
+    this.initialCardId,
+    this.purchase,
+  });
 
   static const routeName = '/credit-cards/purchase';
   final String? initialCardId;
+  final CreditCardPurchase? purchase;
 
   @override
   ConsumerState<CreditCardPurchaseFormScreen> createState() =>
@@ -28,13 +35,25 @@ class _CreditCardPurchaseFormScreenState
 
   String? _cardId;
   String? _categoryId;
-  final DateTime _purchaseDate = DateTime.now();
+  DateTime _purchaseDate = DateTime.now();
   String? _errorMessage;
+
+  bool get _isEditing => widget.purchase != null;
 
   @override
   void initState() {
     super.initState();
     _cardId = widget.initialCardId;
+    if (_isEditing) {
+      final purchase = widget.purchase!;
+      _cardId = purchase.creditCardId;
+      _categoryId = purchase.categoryId;
+      _descriptionController.text = purchase.description;
+      _amountController.text = CurrencyFormatter.formatRaw(purchase.totalAmount);
+      _installmentsController.text = purchase.installmentsCount.toString();
+      _notesController.text = purchase.notes ?? '';
+      _purchaseDate = purchase.purchaseDate;
+    }
   }
 
   @override
@@ -46,6 +65,18 @@ class _CreditCardPurchaseFormScreenState
     super.dispose();
   }
 
+  Future<void> _pickPurchaseDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _purchaseDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+    );
+    if (picked != null) {
+      setState(() => _purchaseDate = picked);
+    }
+  }
+
   Future<void> _submit() async {
     setState(() => _errorMessage = null);
     if (_formKey.currentState?.validate() ?? false) {
@@ -54,28 +85,42 @@ class _CreditCardPurchaseFormScreenState
         return;
       }
 
-      final amount = CurrencyFormatter.parseToCentavos(_amountController.text);
-      final installmentsCount = int.tryParse(_installmentsController.text) ?? 1;
-
-      if (amount <= 0) {
-        setState(() => _errorMessage = 'Informe um valor válido');
-        return;
-      }
-      if (installmentsCount < 1) {
-        setState(() => _errorMessage = 'Número de parcelas inválido');
-        return;
-      }
-
       try {
-        await ref.read(creditCardsNotifierProvider.notifier).createPurchase(
-              creditCardId: _cardId!,
-              categoryId: _categoryId!,
-              description: _descriptionController.text.trim(),
-              totalAmount: amount,
-              purchaseDate: _purchaseDate,
-              installmentsCount: installmentsCount,
-              notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-            );
+        if (_isEditing) {
+          await ref.read(creditCardsNotifierProvider.notifier).updatePurchase(
+                purchase: widget.purchase!,
+                categoryId: _categoryId!,
+                description: _descriptionController.text.trim(),
+                purchaseDate: _purchaseDate,
+                notes: _notesController.text.trim().isEmpty
+                    ? null
+                    : _notesController.text.trim(),
+              );
+        } else {
+          final amount = CurrencyFormatter.parseToCentavos(_amountController.text);
+          final installmentsCount = int.tryParse(_installmentsController.text) ?? 1;
+
+          if (amount <= 0) {
+            setState(() => _errorMessage = 'Informe um valor válido');
+            return;
+          }
+          if (installmentsCount < 1) {
+            setState(() => _errorMessage = 'Número de parcelas inválido');
+            return;
+          }
+
+          await ref.read(creditCardsNotifierProvider.notifier).createPurchase(
+                creditCardId: _cardId!,
+                categoryId: _categoryId!,
+                description: _descriptionController.text.trim(),
+                totalAmount: amount,
+                purchaseDate: _purchaseDate,
+                installmentsCount: installmentsCount,
+                notes: _notesController.text.trim().isEmpty
+                    ? null
+                    : _notesController.text.trim(),
+              );
+        }
 
         if (mounted) context.pop();
       } catch (e) {
@@ -88,15 +133,17 @@ class _CreditCardPurchaseFormScreenState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final cardState = ref.watch(creditCardsNotifierProvider);
-    final activeCards = cardState.cards.where((c) => c.status == CardStatus.active).toList();
-    final categories = ref.watch(categoriesNotifierProvider)
+    final activeCards =
+        cardState.cards.where((c) => c.status == CardStatus.active).toList();
+    final categories = ref
+        .watch(categoriesNotifierProvider)
         .where((c) => c.type == TransactionType.expense)
         .toList();
 
     return Scaffold(
       appBar: AppBar(
         leading: const BackButton(),
-        title: const Text('Nova Compra no Cartão'),
+        title: Text(_isEditing ? 'Editar Compra' : 'Nova Compra no Cartão'),
       ),
       body: SafeArea(
         child: Form(
@@ -113,10 +160,13 @@ class _CreditCardPurchaseFormScreenState
                 items: activeCards.map((card) {
                   return DropdownMenuItem(
                     value: card.id,
-                    child: Text('${card.name} (Disp: ${CurrencyFormatter.format(card.availableLimit)})'),
+                    child: Text(
+                        '${card.name} (Disp: ${CurrencyFormatter.format(card.availableLimit)})'),
                   );
                 }).toList(),
-                onChanged: (val) => setState(() => _cardId = val),
+                onChanged: _isEditing
+                    ? null
+                    : (val) => setState(() => _cardId = val),
                 validator: (val) => val == null ? 'Selecione o cartão' : null,
               ),
               const SizedBox(height: 16),
@@ -127,18 +177,26 @@ class _CreditCardPurchaseFormScreenState
                   hintText: 'Ex: Eletrônicos, Passagem aérea',
                   prefixIcon: Icon(Icons.description_outlined),
                 ),
-                validator: (val) => val == null || val.trim().isEmpty ? 'Informe a descrição' : null,
+                validator: (val) =>
+                    val == null || val.trim().isEmpty ? 'Informe a descrição' : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
+                readOnly: _isEditing,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
                   labelText: 'Valor Total (R\$)',
-                  hintText: '0,00',
-                  prefixIcon: Icon(Icons.attach_money),
+                  hintText: _isEditing
+                      ? 'Valor e parcelas não podem ser alterados (afetam faturas já geradas)'
+                      : '0,00',
+                  prefixIcon: const Icon(Icons.attach_money),
                 ),
-                validator: (val) => val == null || val.trim().isEmpty ? 'Informe o valor' : null,
+                validator: _isEditing
+                    ? null
+                    : (val) =>
+                        val == null || val.trim().isEmpty ? 'Informe o valor' : null,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
@@ -159,16 +217,36 @@ class _CreditCardPurchaseFormScreenState
               const SizedBox(height: 16),
               TextFormField(
                 controller: _installmentsController,
+                readOnly: _isEditing,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Número de Parcelas',
-                  prefixIcon: Icon(Icons.repeat),
+                  prefixIcon: const Icon(Icons.repeat),
+                  hintText: _isEditing
+                      ? 'Valor e parcelas não podem ser alterados (afetam faturas já geradas)'
+                      : null,
                 ),
-                validator: (val) {
-                  final n = int.tryParse(val ?? '');
-                  if (n == null || n < 1) return 'Informe 1 ou mais parcelas';
-                  return null;
-                },
+                validator: _isEditing
+                    ? null
+                    : (val) {
+                        final n = int.tryParse(val ?? '');
+                        if (n == null || n < 1) return 'Informe 1 ou mais parcelas';
+                        return null;
+                      },
+              ),
+              const SizedBox(height: 16),
+              InkWell(
+                onTap: _pickPurchaseDate,
+                borderRadius: BorderRadius.circular(8),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: 'Data de Lançamento',
+                    prefixIcon: const Icon(Icons.calendar_today_outlined),
+                    suffixIcon: const Icon(Icons.chevron_right),
+                    border: const OutlineInputBorder(),
+                  ),
+                  child: Text(DateFormat('dd/MM/yyyy').format(_purchaseDate)),
+                ),
               ),
               const SizedBox(height: 16),
               TextFormField(
@@ -190,7 +268,7 @@ class _CreditCardPurchaseFormScreenState
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: _submit,
-                child: const Text('Salvar Compra'),
+                child: Text(_isEditing ? 'Salvar Alterações' : 'Salvar Compra'),
               ),
             ],
           ),
@@ -199,3 +277,4 @@ class _CreditCardPurchaseFormScreenState
     );
   }
 }
+

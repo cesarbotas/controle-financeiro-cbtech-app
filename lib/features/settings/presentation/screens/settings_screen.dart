@@ -117,6 +117,13 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const Divider(),
           ListTile(
+            leading: const Icon(Icons.label_outlined),
+            title: const Text('Gerenciar Categorias'),
+            subtitle: const Text('Adicionar categorias de receita e despesa'),
+            onTap: () => context.push('/settings/categories'),
+          ),
+          const Divider(),
+          ListTile(
             leading: const Icon(Icons.lock_outline),
             title: const Text('Bloquear Aplicativo'),
             subtitle: const Text('Exigir PIN novamente'),

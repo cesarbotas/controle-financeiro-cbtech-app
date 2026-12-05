@@ -7,6 +7,7 @@ import 'package:controle_financeiro/features/transactions/application/transactio
 import 'package:controle_financeiro/features/transactions/domain/entities/transaction_entity.dart';
 import 'package:controle_financeiro/features/categories/domain/entities/category.dart';
 import 'package:controle_financeiro/features/accounts/application/accounts_providers.dart';
+import 'package:controle_financeiro/features/accounts/domain/entities/account.dart';
 
 class TransactionDetailScreen extends ConsumerWidget {
   const TransactionDetailScreen({super.key, required this.transaction});
@@ -32,7 +33,16 @@ class TransactionDetailScreen extends ConsumerWidget {
     );
     final account = accounts.firstWhere(
       (a) => a.id == transaction.accountId,
-      orElse: () => accounts.isNotEmpty ? accounts.first : throw Exception(),
+      orElse: () => Account(
+        id: '',
+        userId: '',
+        name: 'Conta removida',
+        type: AccountType.other,
+        initialBalance: 0,
+        currentBalance: 0,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      ),
     );
 
     final isIncome = transaction.type == TransactionType.income;
@@ -52,10 +62,33 @@ class TransactionDetailScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
-              await ref
-                  .read(transactionsNotifierProvider.notifier)
-                  .deleteTransaction(transaction.id);
-              if (context.mounted) context.pop();
+              final confirm = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Excluir Transação?'),
+                  content: const Text(
+                      'Esta ação não pode ser desfeita. Deseja excluir esta transação?'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Cancelar'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      style: TextButton.styleFrom(
+                        foregroundColor: Theme.of(ctx).colorScheme.error,
+                      ),
+                      child: const Text('Excluir'),
+                    ),
+                  ],
+                ),
+              );
+              if (confirm == true) {
+                await ref
+                    .read(transactionsNotifierProvider.notifier)
+                    .deleteTransaction(transaction.id);
+                if (context.mounted) context.pop();
+              }
             },
             tooltip: 'Excluir',
           ),

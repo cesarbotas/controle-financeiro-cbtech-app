@@ -217,6 +217,7 @@ class TransactionsNotifier extends StateNotifier<TransactionsState> {
     required int amount,
     required String description,
     required TransactionStatus status,
+    DateTime? competenceDate,
     ExpenseType? expenseType,
     String? notes,
   }) async {
@@ -264,9 +265,11 @@ class TransactionsNotifier extends StateNotifier<TransactionsState> {
       type: type,
       amount: amount,
       description: description,
+      competenceDate: competenceDate ?? transaction.competenceDate,
       status: status,
       expenseType: expenseType,
       notes: notes,
+      updatedAt: DateTime.now(),
       paymentDate: status == TransactionStatus.paid
           ? (transaction.paymentDate ?? DateTime.now())
           : null,

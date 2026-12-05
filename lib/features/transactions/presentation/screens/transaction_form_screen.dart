@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,6 +36,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   late ExpenseType _expenseType;
   String? _accountId;
   String? _categoryId;
+  DateTime _competenceDate = DateTime.now();
 
   bool get _isEditing => widget.transaction != null;
 
@@ -48,6 +50,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       _type = tx.type;
       _status = tx.status;
       _expenseType = tx.expenseType ?? ExpenseType.variable;
+      _competenceDate = tx.competenceDate;
       _accountId = tx.accountId;
       _categoryId = tx.categoryId;
       _descriptionController.text = tx.description;
@@ -68,6 +71,16 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     _amountController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _competenceDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) setState(() => _competenceDate = picked);
   }
 
   Future<void> _submit() async {
@@ -100,6 +113,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         description: _descriptionController.text.trim(),
         status: _status,
         expenseType: _type == TransactionType.expense ? _expenseType : null,
+        competenceDate: _competenceDate,
         notes: _notesController.text.trim().isEmpty
             ? null
             : _notesController.text.trim(),
@@ -111,7 +125,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         type: _type,
         amount: amount,
         description: _descriptionController.text.trim(),
-        competenceDate: DateTime.now(),
+        competenceDate: _competenceDate,
         status: _status,
         expenseType: _type == TransactionType.expense ? _expenseType : null,
         notes: _notesController.text.trim().isEmpty
@@ -140,7 +154,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         leading: const BackButton(),
         title: Text(
           _isEditing
-              ? 'Editar Transação'
+              ? 'Editar ${_type == TransactionType.income ? 'Receita' : 'Despesa'}'
               : (_type == TransactionType.income
                   ? 'Nova Receita'
                   : 'Nova Despesa'),
@@ -187,6 +201,19 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                         : null,
               ),
               const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.calendar_today_outlined),
+                title: const Text('Data de Lançamento'),
+                subtitle: Text(DateFormat('dd/MM/yyyy').format(_competenceDate)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: _pickDate,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  side: BorderSide(color: Theme.of(context).colorScheme.outline),
+                ),
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _amountController,
                 keyboardType:
@@ -203,7 +230,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _accountId,
+                initialValue: _accountId,
                 decoration: const InputDecoration(
                   labelText: 'Conta',
                   prefixIcon:
@@ -223,7 +250,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _categoryId,
+                initialValue: _categoryId,
                 decoration: const InputDecoration(
                   labelText: 'Categoria',
                   prefixIcon: Icon(Icons.category_outlined),
@@ -240,7 +267,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<TransactionStatus>(
-                value: _status,
+                initialValue: _status,
                 decoration: const InputDecoration(
                   labelText: 'Status',
                   prefixIcon: Icon(Icons.check_circle_outline),
@@ -262,7 +289,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               if (_type == TransactionType.expense) ...[
                 const SizedBox(height: 16),
                 DropdownButtonFormField<ExpenseType>(
-                  value: _expenseType,
+                  initialValue: _expenseType,
                   decoration: const InputDecoration(
                     labelText: 'Tipo de Despesa',
                     prefixIcon: Icon(Icons.pie_chart_outline),

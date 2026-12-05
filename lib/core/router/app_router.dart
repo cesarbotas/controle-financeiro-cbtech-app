@@ -26,6 +26,7 @@ import 'package:controle_financeiro/features/credit_cards/presentation/screens/i
 import 'package:controle_financeiro/features/credit_cards/domain/entities/credit_card.dart';
 import 'package:controle_financeiro/features/credit_cards/domain/entities/invoice.dart';
 import 'package:controle_financeiro/features/reports/presentation/screens/reports_screen.dart';
+import 'package:controle_financeiro/features/categories/presentation/screens/categories_screen.dart';
 import 'package:controle_financeiro/features/backup/presentation/screens/backup_screen.dart';
 import 'package:controle_financeiro/core/router/main_shell.dart';
 
@@ -193,7 +194,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/credit-cards/purchase',
         builder: (context, state) {
-          final card = state.extra as CreditCard?;
+          final extra = state.extra;
+          if (extra is CreditCardPurchase) {
+            return CreditCardPurchaseFormScreen(purchase: extra);
+          }
+          final card = extra as CreditCard?;
           return CreditCardPurchaseFormScreen(initialCardId: card?.id);
         },
       ),
@@ -207,6 +212,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/backup',
         builder: (context, state) => const BackupScreen(),
+      ),
+      GoRoute(
+        path: '/settings/categories',
+        builder: (context, state) => const CategoriesScreen(),
       ),
     ],
   );
