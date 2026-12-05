@@ -47,13 +47,18 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        # IMPORTANTE: sem indentação dentro do heredoc — o Gradle lê linha a linha
         run: |
-          cat > android/key.properties <<EOF
+          cat > android/key.properties << EOF
           storeFile=release.keystore
-          storePassword=$ANDROID_STORE_PASSWORD
-          keyAlias=$ANDROID_KEY_ALIAS
-          keyPassword=$ANDROID_KEY_PASSWORD
+          storePassword=${ANDROID_STORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
           EOF
+          # Remove qualquer espaço/tab no início de cada linha
+          sed -i 's/^[[:space:]]*//' android/key.properties
+          echo "key.properties gerado:"
+          cat android/key.properties
 
       - name: Install dependencies
         run: flutter pub get
