@@ -156,10 +156,12 @@ class CreditCardsNotifier extends StateNotifier<CreditCardsState> {
     final db = _ref.read(databaseProvider);
 
     for (int i = 0; i < installmentsCount; i++) {
-      var targetDate = DateTime(purchaseDate.year, purchaseDate.month + i, 1);
-      if (purchaseDate.day > card.closingDay) {
-        targetDate = DateTime(targetDate.year, targetDate.month + 1, 1);
-      }
+      // Calcula o mês competente da parcela:
+      // começa no mês da compra + i, e empurra +1 apenas se o dia
+      // da compra já passou do fechamento (aplica só uma vez, não por parcela).
+      final baseMonth =
+          purchaseDate.month + i + (purchaseDate.day > card.closingDay ? 1 : 0);
+      final targetDate = DateTime(purchaseDate.year, baseMonth, 1);
 
       final month = targetDate.month;
       final year = targetDate.year;
