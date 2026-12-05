@@ -22,4 +22,10 @@ class CurrencyFormatter {
     final parsed = double.tryParse(cleaned) ?? 0.0;
     return (parsed * 100).round();
   }
+
+  /// Converte centavos para string editável sem símbolo, ex: 1234 → "12,34".
+  static String formatRaw(int centavos) {
+    final reais = centavos / 100.0;
+    return NumberFormat('#,##0.00', 'pt_BR').format(reais);
+  }
 }

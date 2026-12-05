@@ -163,9 +163,7 @@ class DashboardScreen extends ConsumerWidget {
                         '/transactions/form',
                         extra: TransactionType.expense,
                       ),
-                      background: Colors.red.shade50,
-                      iconColor: Colors.red.shade700,
-                      border: Colors.red.shade200,
+                      accentColor: const Color(0xFFEF4444),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -179,9 +177,7 @@ class DashboardScreen extends ConsumerWidget {
                         '/transactions/form',
                         extra: TransactionType.income,
                       ),
-                      background: Colors.green.shade50,
-                      iconColor: Colors.green.shade700,
-                      border: Colors.green.shade200,
+                      accentColor: const Color(0xFF22C55E),
                     ),
                   ),
                 ],
@@ -195,10 +191,7 @@ class DashboardScreen extends ConsumerWidget {
                       icon: Icons.account_balance,
                       label: 'Nova Conta',
                       onTap: () => context.push('/accounts/form'),
-                      background: theme.colorScheme.primaryContainer
-                          .withValues(alpha: 0.5),
-                      iconColor: theme.colorScheme.primary,
-                      border: theme.colorScheme.primaryContainer,
+                      accentColor: theme.colorScheme.primary,
                     ),
                   ),
                 ],
@@ -212,9 +205,7 @@ class DashboardScreen extends ConsumerWidget {
                       icon: Icons.add_shopping_cart,
                       label: 'Compra CC',
                       onTap: () => context.push('/credit-cards/purchase'),
-                      background: Colors.orange.shade50,
-                      iconColor: Colors.orange.shade700,
-                      border: Colors.orange.shade200,
+                      accentColor: const Color(0xFFF97316),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -224,10 +215,7 @@ class DashboardScreen extends ConsumerWidget {
                       icon: Icons.credit_card,
                       label: 'Novo Cartão',
                       onTap: () => context.push('/credit-cards/form'),
-                      background: theme.colorScheme.secondaryContainer
-                          .withValues(alpha: 0.5),
-                      iconColor: theme.colorScheme.secondary,
-                      border: theme.colorScheme.secondaryContainer,
+                      accentColor: theme.colorScheme.secondary,
                     ),
                   ),
                 ],
@@ -239,24 +227,28 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 
-  /// Botão de ação grande e destacado, com ícone em círculo colorido.
+  /// Botão de ação grande, adaptado ao tema claro/escuro.
   Widget _bigAction(
     BuildContext context, {
     required IconData icon,
     required String label,
     required VoidCallback onTap,
-    required Color background,
-    required Color iconColor,
-    required Color border,
+    required Color accentColor,
   }) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bg = isDark
+        ? accentColor.withValues(alpha: 0.15)
+        : accentColor.withValues(alpha: 0.08);
+    final border = accentColor.withValues(alpha: isDark ? 0.4 : 0.25);
+    final labelColor = theme.colorScheme.onSurface;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 12.0),
         decoration: BoxDecoration(
-          color: background,
+          color: bg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(color: border),
         ),
@@ -265,10 +257,10 @@ class DashboardScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.15),
+                color: accentColor.withValues(alpha: isDark ? 0.25 : 0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: iconColor, size: 32),
+              child: Icon(icon, color: accentColor, size: 32),
             ),
             const SizedBox(height: 10),
             Text(
@@ -276,6 +268,7 @@ class DashboardScreen extends ConsumerWidget {
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
+                color: labelColor,
               ),
             ),
           ],

@@ -85,6 +85,32 @@ class CreditCardPurchase {
     this.notes,
     required this.createdAt,
   });
+
+  CreditCardPurchase copyWith({
+    String? id,
+    String? userId,
+    String? creditCardId,
+    String? categoryId,
+    String? description,
+    int? totalAmount,
+    DateTime? purchaseDate,
+    int? installmentsCount,
+    String? notes,
+    DateTime? createdAt,
+  }) {
+    return CreditCardPurchase(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      creditCardId: creditCardId ?? this.creditCardId,
+      categoryId: categoryId ?? this.categoryId,
+      description: description ?? this.description,
+      totalAmount: totalAmount ?? this.totalAmount,
+      purchaseDate: purchaseDate ?? this.purchaseDate,
+      installmentsCount: installmentsCount ?? this.installmentsCount,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
 }
 
 class PurchaseInstallment {

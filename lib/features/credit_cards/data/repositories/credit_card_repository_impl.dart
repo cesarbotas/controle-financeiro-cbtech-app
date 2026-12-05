@@ -153,6 +153,18 @@ class CreditCardRepositoryImpl implements ICreditCardRepository {
   }
 
   @override
+  Future<void> updatePurchase(CreditCardPurchase purchase) async {
+    await (_db.update(_db.creditCardPurchases)
+          ..where((t) => t.id.equals(purchase.id)))
+        .write(CreditCardPurchasesCompanion(
+      description: Value(purchase.description),
+      categoryId: Value(purchase.categoryId),
+      notes: Value(purchase.notes),
+      purchaseDate: Value(purchase.purchaseDate),
+    ));
+  }
+
+  @override
   Future<List<CreditCardPurchase>> getPurchasesForCard(String creditCardId) async {
     final query = _db.select(_db.creditCardPurchases)
       ..where((t) => t.creditCardId.equals(creditCardId))

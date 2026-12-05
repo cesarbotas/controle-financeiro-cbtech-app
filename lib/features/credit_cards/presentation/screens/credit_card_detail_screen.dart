@@ -141,15 +141,39 @@ class CreditCardDetailScreen extends ConsumerWidget {
                   if (purchases.isEmpty) {
                     return Card(
                       child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: Center(
-                          child: Text(
-                            'Nenhuma compra registrada neste cartão.',
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 32.0, horizontal: 24.0),
+                        child: Column(
+                          children: [
+                            Icon(
+                              Icons.shopping_bag_outlined,
+                              size: 48,
                               color: theme.colorScheme.onSurfaceVariant,
                             ),
-                          ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Nenhuma compra registrada',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Toque em "Nova Compra" para adicionar.',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              onPressed: () => context.push(
+                                  '/credit-cards/purchase',
+                                  extra: card),
+                              icon: const Icon(Icons.add),
+                              label: const Text('Nova Compra'),
+                            ),
+                          ],
                         ),
                       ),
                     );
@@ -182,6 +206,15 @@ class CreditCardDetailScreen extends ConsumerWidget {
                                       fontWeight: FontWeight.bold,
                                       fontSize: 16,
                                     ),
+                                  ),
+                                  IconButton(
+                                    icon: Icon(Icons.edit_outlined,
+                                        color: theme.colorScheme.primary,
+                                        size: 20),
+                                    tooltip: 'Editar Compra',
+                                    onPressed: () => context.push(
+                                        '/credit-cards/purchase',
+                                        extra: purchase),
                                   ),
                                   IconButton(
                                     icon: Icon(
@@ -255,15 +288,31 @@ class CreditCardDetailScreen extends ConsumerWidget {
               if (invoices.isEmpty)
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Center(
-                      child: Text(
-                        'Nenhuma fatura gerada ainda.\nCompras realizadas gerarão faturas automaticamente.',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 32.0, horizontal: 24.0),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.receipt_long_outlined,
+                          size: 48,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
-                      ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Nenhuma fatura ainda',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'As faturas são geradas automaticamente quando você adiciona uma compra.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 )
@@ -272,41 +321,85 @@ class CreditCardDetailScreen extends ConsumerWidget {
                   final isPaid = inv.status == InvoiceStatus.paid;
                   return Card(
                     margin: const EdgeInsets.only(bottom: 12),
-                    child: ListTile(
-                      title: Text(
-                        'Fatura de ${_getMonthName(inv.month)}/${inv.year}',
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Text(
-                        'Vencimento: ${DateFormat('dd/MM/yyyy').format(inv.dueDate)}\nStatus: ${_getStatusText(inv.status)}',
-                      ),
-                      isThreeLine: true,
-                      trailing: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            CurrencyFormatter.format(inv.totalAmount),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Fatura ${_getMonthName(inv.month)}/${inv.year}',
+                                  style:
+                                      theme.textTheme.titleSmall?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: isPaid
+                                      ? Colors.green.withValues(alpha: 0.15)
+                                      : Colors.orange.withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  _getStatusText(inv.status),
+                                  style:
+                                      theme.textTheme.labelSmall?.copyWith(
+                                    color: isPaid
+                                        ? Colors.green.shade700
+                                        : Colors.orange.shade700,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 4),
-                          if (!isPaid)
-                            TextButton(
-                              onPressed: () => context.push(
-                                  '/credit-cards/pay-invoice',
-                                  extra: inv),
-                              child: const Text('Pagar'),
-                            )
-                          else
-                            const Text(
-                              'Paga',
-                              style: TextStyle(
-                                  color: Colors.blue,
-                                  fontWeight: FontWeight.bold),
+                          const SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Venc: ${DateFormat('dd/MM/yyyy').format(inv.dueDate)}',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color:
+                                      theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              Text(
+                                CurrencyFormatter.format(inv.totalAmount),
+                                style:
+                                    theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: isPaid
+                                      ? Colors.green.shade700
+                                      : Colors.red.shade700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (!isPaid) ...[
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: () => context.push(
+                                    '/credit-cards/pay-invoice',
+                                    extra: inv),
+                                icon: const Icon(Icons.payment, size: 16),
+                                label: const Text('Pagar Fatura'),
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 8),
+                                ),
+                              ),
                             ),
+                          ],
                         ],
                       ),
                     ),

@@ -92,7 +92,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJson: play-service-account.json
-          packageName: com.cbtech.controlefinanceiro.controle_financeiro
+          packageName: com.cbtech.controlefinanceiro
           releaseFile: build/app/outputs/bundle/release/app-release.aab
           track: ${{ github.event_name == 'workflow_dispatch' && inputs.track || 'internal' }}
           status: completed
