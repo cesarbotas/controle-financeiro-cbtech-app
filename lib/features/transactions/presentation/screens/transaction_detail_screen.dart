@@ -44,6 +44,12 @@ class TransactionDetailScreen extends ConsumerWidget {
         title: Text(transaction.description),
         actions: [
           IconButton(
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () =>
+                context.push('/transactions/form', extra: transaction),
+            tooltip: 'Editar',
+          ),
+          IconButton(
             icon: const Icon(Icons.delete_outline),
             onPressed: () async {
               await ref

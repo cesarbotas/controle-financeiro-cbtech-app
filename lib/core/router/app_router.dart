@@ -164,7 +164,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/transactions/form',
         builder: (context, state) {
-          final type = state.extra as TransactionType?;
+          final extra = state.extra;
+          if (extra is TransactionEntity) {
+            return TransactionFormScreen(transaction: extra);
+          }
+          final type = extra as TransactionType?;
           return TransactionFormScreen(initialType: type);
         },
       ),

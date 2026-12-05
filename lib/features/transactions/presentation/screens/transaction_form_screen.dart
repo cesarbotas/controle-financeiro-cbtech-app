@@ -9,13 +9,19 @@ import 'package:controle_financeiro/features/accounts/application/accounts_provi
 import 'package:controle_financeiro/features/accounts/domain/entities/account.dart';
 
 class TransactionFormScreen extends ConsumerStatefulWidget {
-  const TransactionFormScreen({super.key, this.initialType});
+  const TransactionFormScreen({super.key, this.initialType, this.transaction});
+
+  /// Passada pelo router quando se trata de uma nova transação via FAB/shortcut.
   final TransactionType? initialType;
+
+  /// Passada pelo router quando se trata de uma edição.
+  final TransactionEntity? transaction;
 
   static const routeName = '/transactions/form';
 
   @override
-  ConsumerState<TransactionFormScreen> createState() => _TransactionFormScreenState();
+  ConsumerState<TransactionFormScreen> createState() =>
+      _TransactionFormScreenState();
 }
 
 class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
@@ -24,18 +30,35 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   final _amountController = TextEditingController();
   final _notesController = TextEditingController();
 
-  TransactionType _type = TransactionType.expense;
-  TransactionStatus _status = TransactionStatus.paid;
-  ExpenseType _expenseType = ExpenseType.variable;
+  late TransactionType _type;
+  late TransactionStatus _status;
+  late ExpenseType _expenseType;
   String? _accountId;
   String? _categoryId;
-  final DateTime _competenceDate = DateTime.now();
+
+  bool get _isEditing => widget.transaction != null;
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialType != null) {
-      _type = widget.initialType!;
+
+    final tx = widget.transaction;
+    if (tx != null) {
+      // Edição: pré-popular com os dados existentes.
+      _type = tx.type;
+      _status = tx.status;
+      _expenseType = tx.expenseType ?? ExpenseType.variable;
+      _accountId = tx.accountId;
+      _categoryId = tx.categoryId;
+      _descriptionController.text = tx.description;
+      _amountController.text =
+          CurrencyFormatter.formatRaw(tx.amount);
+      _notesController.text = tx.notes ?? '';
+    } else {
+      // Nova transação.
+      _type = widget.initialType ?? TransactionType.expense;
+      _status = TransactionStatus.paid;
+      _expenseType = ExpenseType.variable;
     }
   }
 
@@ -48,51 +71,80 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   }
 
   Future<void> _submit() async {
-    if (_formKey.currentState?.validate() ?? false) {
-      if (_accountId == null || _categoryId == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Selecione a conta e a categoria')),
-        );
-        return;
-      }
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
-      final amount = CurrencyFormatter.parseToCentavos(_amountController.text);
-      if (amount <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Informe um valor válido')),
-        );
-        return;
-      }
-
-      await ref.read(transactionsNotifierProvider.notifier).createTransaction(
-            accountId: _accountId!,
-            categoryId: _categoryId!,
-            type: _type,
-            amount: amount,
-            description: _descriptionController.text.trim(),
-            competenceDate: _competenceDate,
-            status: _status,
-            expenseType: _type == TransactionType.expense ? _expenseType : null,
-            notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-          );
-
-      if (mounted) context.pop();
+    if (_accountId == null || _categoryId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Selecione a conta e a categoria')),
+      );
+      return;
     }
+
+    final amount = CurrencyFormatter.parseToCentavos(_amountController.text);
+    if (amount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Informe um valor válido')),
+      );
+      return;
+    }
+
+    final notifier = ref.read(transactionsNotifierProvider.notifier);
+
+    if (_isEditing) {
+      await notifier.updateTransaction(
+        transaction: widget.transaction!,
+        accountId: _accountId!,
+        categoryId: _categoryId!,
+        type: _type,
+        amount: amount,
+        description: _descriptionController.text.trim(),
+        status: _status,
+        expenseType: _type == TransactionType.expense ? _expenseType : null,
+        notes: _notesController.text.trim().isEmpty
+            ? null
+            : _notesController.text.trim(),
+      );
+    } else {
+      await notifier.createTransaction(
+        accountId: _accountId!,
+        categoryId: _categoryId!,
+        type: _type,
+        amount: amount,
+        description: _descriptionController.text.trim(),
+        competenceDate: DateTime.now(),
+        status: _status,
+        expenseType: _type == TransactionType.expense ? _expenseType : null,
+        notes: _notesController.text.trim().isEmpty
+            ? null
+            : _notesController.text.trim(),
+      );
+    }
+
+    if (mounted) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final accounts = ref.watch(accountsNotifierProvider).accounts
+    final accounts = ref
+        .watch(accountsNotifierProvider)
+        .accounts
         .where((a) => a.status == AccountStatus.active)
         .toList();
-    final categories = ref.watch(categoriesNotifierProvider)
+    final categories = ref
+        .watch(categoriesNotifierProvider)
         .where((c) => c.type == _type)
         .toList();
 
     return Scaffold(
       appBar: AppBar(
         leading: const BackButton(),
-        title: Text(_type == TransactionType.income ? 'Nova Receita' : 'Nova Despesa'),
+        title: Text(
+          _isEditing
+              ? 'Editar Transação'
+              : (_type == TransactionType.income
+                  ? 'Nova Receita'
+                  : 'Nova Despesa'),
+        ),
       ),
       body: SafeArea(
         child: Form(
@@ -129,38 +181,49 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                   hintText: 'Ex: Supermercado, Salário',
                   prefixIcon: Icon(Icons.description_outlined),
                 ),
-                validator: (val) => val == null || val.trim().isEmpty ? 'Informe a descrição' : null,
+                validator: (val) =>
+                    val == null || val.trim().isEmpty
+                        ? 'Informe a descrição'
+                        : null,
               ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Valor (R\$)',
                   hintText: '0,00',
                   prefixIcon: Icon(Icons.attach_money),
                 ),
-                validator: (val) => val == null || val.trim().isEmpty ? 'Informe o valor' : null,
+                validator: (val) =>
+                    val == null || val.trim().isEmpty
+                        ? 'Informe o valor'
+                        : null,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                initialValue: _accountId,
+                value: _accountId,
                 decoration: const InputDecoration(
                   labelText: 'Conta',
-                  prefixIcon: Icon(Icons.account_balance_wallet_outlined),
+                  prefixIcon:
+                      Icon(Icons.account_balance_wallet_outlined),
                 ),
                 items: accounts.map((acc) {
                   return DropdownMenuItem(
                     value: acc.id,
-                    child: Text('${acc.name} (${CurrencyFormatter.format(acc.currentBalance)})'),
+                    child: Text(
+                      '${acc.name} (${CurrencyFormatter.format(acc.currentBalance)})',
+                    ),
                   );
                 }).toList(),
                 onChanged: (val) => setState(() => _accountId = val),
-                validator: (val) => val == null ? 'Selecione a conta' : null,
+                validator: (val) =>
+                    val == null ? 'Selecione a conta' : null,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                initialValue: _categoryId,
+                value: _categoryId,
                 decoration: const InputDecoration(
                   labelText: 'Categoria',
                   prefixIcon: Icon(Icons.category_outlined),
@@ -172,11 +235,12 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                   );
                 }).toList(),
                 onChanged: (val) => setState(() => _categoryId = val),
-                validator: (val) => val == null ? 'Selecione a categoria' : null,
+                validator: (val) =>
+                    val == null ? 'Selecione a categoria' : null,
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<TransactionStatus>(
-                initialValue: _status,
+                value: _status,
                 decoration: const InputDecoration(
                   labelText: 'Status',
                   prefixIcon: Icon(Icons.check_circle_outline),
@@ -198,7 +262,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               if (_type == TransactionType.expense) ...[
                 const SizedBox(height: 16),
                 DropdownButtonFormField<ExpenseType>(
-                  initialValue: _expenseType,
+                  value: _expenseType,
                   decoration: const InputDecoration(
                     labelText: 'Tipo de Despesa',
                     prefixIcon: Icon(Icons.pie_chart_outline),
@@ -230,7 +294,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
               const SizedBox(height: 32),
               ElevatedButton(
                 onPressed: _submit,
-                child: const Text('Salvar Movimentação'),
+                child: Text(
+                    _isEditing ? 'Salvar Alterações' : 'Salvar Movimentação'),
               ),
             ],
           ),
