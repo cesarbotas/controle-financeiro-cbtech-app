@@ -211,6 +211,23 @@ class CreditCardsNotifier extends StateNotifier<CreditCardsState> {
     await loadCards();
   }
 
+  Future<void> updatePurchase({
+    required CreditCardPurchase purchase,
+    required String categoryId,
+    required String description,
+    required DateTime purchaseDate,
+    String? notes,
+  }) async {
+    final updated = purchase.copyWith(
+      categoryId: categoryId,
+      description: description,
+      purchaseDate: purchaseDate,
+      notes: notes,
+    );
+    await _cardRepository.updatePurchase(updated);
+    await loadCards();
+  }
+
   /// Exclui uma compra. Retorna false se ela já tiver parcelas pagas
   /// (o dinheiro já saiu da conta).
   Future<bool> deletePurchase(String purchaseId) async {
