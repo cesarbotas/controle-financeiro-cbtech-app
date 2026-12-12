@@ -221,11 +221,46 @@ https://cesarbotas.github.io/controle-financeiro-cbtech-app/privacy-policy.html
 
 **Menu lateral:** Conteúdo do app → Anúncios
 
-Selecione **"Não, o app não contém anúncios"** → clique em **"Salvar"**.
+O app ainda **não tem anúncios** nesta versão. O AdMob será integrado
+numa etapa futura (branch `feature/premium-admob`) com modelo freemium:
+anúncios intersticiais removíveis com compra única de R$ 9,99.
+
+Por enquanto selecione:
+> **"Não, o app não contém anúncios"**
+
+Clique em **"Salvar"**.
+
+> ⚠️ Quando o AdMob for integrado, volte aqui e mude para
+> **"Sim, o app contém anúncios"** e declare o tipo (intersticial)
+> e a rede (AdMob). Ver
+> [PARTE-2C-DECLARACOES-PLAY-CONSOLE.md](PARTE-2C-DECLARACOES-PLAY-CONSOLE.md).
 
 ---
 
-### 2.8 — Informações do app (detalhes de contato)
+### 2.8 — Acesso a dados (login Google)
+
+**Menu lateral:** Conteúdo do app → Acesso a dados
+
+O app usa o Google apenas para o backup opcional no Google Drive.
+Não há login obrigatório.
+
+1. Clique em **"Adicionar instruções de acesso"**
+2. **O app requer login?** → **Não**
+3. **Alguma funcionalidade requer login?** → **Sim**
+   - Funcionalidade: **Backup no Google Drive**
+   - Tipo de conta: **Google**
+4. No campo de instruções de teste, escreva:
+   ```
+   O login com Google é opcional, usado só para backup no Drive.
+   Para testar sem login: abra o app, crie um perfil local e use
+   normalmente. Para testar o backup: Configurações → Backup →
+   Enviar para o Google Drive.
+   ```
+5. Clique em **"Salvar"**
+
+---
+
+### 2.9 — Informações do app (contato)
 
 **Menu lateral:** Conteúdo do app → Informações do app
 
@@ -242,8 +277,12 @@ Preencha:
 - [ ] Classificação de conteúdo concluída
 - [ ] Público-alvo definido (18+)
 - [ ] Segurança dos dados preenchida (sem coleta)
-- [ ] Anúncios declarados (sem anúncios)
+- [ ] Anúncios declarados (sem anúncios na versão atual)
+- [ ] Acesso a dados preenchido (login Google opcional para backup)
 - [ ] Informações de contato preenchidas
+
+> Para detalhes sobre as declarações de Anúncios e Login, consulte:
+> [PARTE-2C-DECLARACOES-PLAY-CONSOLE.md](PARTE-2C-DECLARACOES-PLAY-CONSOLE.md)
 
 ---
 
