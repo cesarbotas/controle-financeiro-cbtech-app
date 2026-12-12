@@ -87,6 +87,16 @@ automático do AAB sem precisar da sua senha.
 
 ## Bloco C — Vincular a service account no Play Console
 
+> ⚠️ **Pré-requisito:** o Play Console só libera a tela de "Acesso à API"
+> depois que o app tiver store listing, política de privacidade, classificação
+> de conteúdo, público-alvo, segurança de dados e anúncios preenchidos.
+> Se a opção não aparecer, siga primeiro a
+> **[PARTE-2B — Configuração mínima](PARTE-2B-CONFIGURACAO-MINIMA-PLAY.md)**
+> e depois volte aqui.
+>
+> Para o passo a passo completo e em ordem, consulte o
+> **[Guia Completo](GUIA-COMPLETO-PLAY-STORE.md)** (Etapa 3.5).
+
 **Site:** https://play.google.com/console
 
 1. No menu lateral esquerdo, role até o final e clique em
