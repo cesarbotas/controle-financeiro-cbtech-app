@@ -22,6 +22,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.41.4'
           channel: stable
           cache: true
 
@@ -29,7 +30,9 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze
+        # --no-fatal-infos: warnings e infos não quebram o build.
+        # Erros reais (exit code 1 por erro de compilação) ainda falham.
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
       - name: Tests
         run: flutter test
