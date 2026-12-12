@@ -27,14 +27,14 @@ keytool -genkey -v -keystore release.keystore \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-- [ ] Guardar backup do `release.keystore` FORA do repo (iCloud/1Password/pen
+- [X] Guardar backup do `release.keystore` FORA do repo (iCloud/1Password/pen
       drive). Sem ele, o app nunca mais é atualizável.
-- [ ] `base64 -i release.keystore | pbcopy` → secret `ANDROID_KEYSTORE_BASE64`
+- [X] `base64 -i release.keystore | pbcopy` → secret `ANDROID_KEYSTORE_BASE64`
 - [ ] Secrets no GitHub (Settings → Secrets and variables → Actions):
-  - [ ] `ANDROID_KEYSTORE_BASE64`
-  - [ ] `ANDROID_KEY_ALIAS` = `controle-financeiro`
-  - [ ] `ANDROID_KEY_PASSWORD`
-  - [ ] `ANDROID_STORE_PASSWORD`
+  - [X] `ANDROID_KEYSTORE_BASE64`
+  - [X] `ANDROID_KEY_ALIAS` = `controle-financeiro`
+  - [X] `ANDROID_KEY_PASSWORD`
+  - [X] `ANDROID_STORE_PASSWORD`
   - [ ] `PLAY_SERVICE_ACCOUNT_BASE64` (gerada na Fase 2)
 
 ## Fase 2 — Play Console e service account (~30 min)
