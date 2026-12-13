@@ -94,7 +94,14 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_BASE64: ${{ secrets.PLAY_SERVICE_ACCOUNT_BASE64 }}
         run: |
-          echo "$PLAY_SERVICE_ACCOUNT_BASE64" | base64 --decode > play-service-account.json
+          # Remove eventuais quebras de linha do base64 antes de decodificar
+          echo "$PLAY_SERVICE_ACCOUNT_BASE64" | tr -d '\n' | base64 --decode > play-service-account.json
+          # Validar que o JSON foi gerado corretamente
+          if ! python3 -c "import json,sys; json.load(open('play-service-account.json'))" 2>/dev/null; then
+            echo "ERRO: play-service-account.json inválido. Verifique o secret PLAY_SERVICE_ACCOUNT_BASE64."
+            exit 1
+          fi
+          echo "✓ Service account JSON válido"
 
       - name: Deploy to Play Store
         uses: r0adkll/upload-google-play@v1
