@@ -1,18 +1,20 @@
 # Guia Completo — Publicação na Google Play Store
 
-Todos os passos em ordem. Só avance para o próximo quando o checklist
-da etapa estiver completo.
+Documento único, em ordem. Só avance quando o checklist da etapa estiver completo.
 
-**Status atual do projeto:**
-- ✅ Keystore gerado (`/Users/cesarbotas/release.keystore`)
+**Status atual:**
+- ✅ Keystore gerado
 - ✅ ApplicationId definido (`com.cbtech.controlefinanceiro`)
-- ✅ Workflow `android-release.yml` configurado
-- ✅ Gradle atualizado para 9.3.1
+- ✅ Workflows CI configurados (Flutter 3.41.4)
+- ✅ App criado no Play Console
+- ✅ Ficha da loja preenchida (textos)
+- ✅ Declarações preenchidas (PIN, anúncios, segurança)
 - ⬜ Secrets cadastrados no GitHub (Etapa 1)
-- ⬜ App configurado no Play Console (Etapa 2)
-- ⬜ Service account vinculada (Etapa 3)
-- ⬜ Store listing completo (Etapa 4)
-- ⬜ Primeiro upload realizado (Etapa 5)
+- ⬜ Ícone + Feature Graphic + Screenshots enviados (Etapa 2)
+- ⬜ Service account criada e vinculada (Etapa 3)
+- ⬜ Primeiro AAB enviado via CI (Etapa 4)
+- ⬜ Teste fechado com 12 testadores por 14 dias (Etapa 5)
+- ⬜ Acesso de produção solicitado (Etapa 6)
 
 ---
 
@@ -20,385 +22,181 @@ da etapa estiver completo.
 
 **Onde:** https://github.com/cesarbotas/controle-financeiro-cbtech-app/settings/secrets/actions
 
-**Tempo estimado:** 10 minutos
+**Tempo:** 10 minutos
 
 ### 1.1 — Copiar o base64 do keystore
-
-Abra o Terminal e execute:
 
 ```bash
 cat /Users/cesarbotas/keystore-backup/controle-financeiro-release.keystore.b64 | pbcopy
 ```
 
-### 1.2 — Criar os secrets
+### 1.2 — Criar os 4 secrets
 
-Acesse o link acima. Para cada item abaixo:
-- Clique em **"New repository secret"**
-- Preencha o **Name** e o **Secret** exatamente como indicado
-- Clique em **"Add secret"**
+Para cada linha abaixo: clique em **"New repository secret"**, preencha e clique em **"Add secret"**.
 
-| # | Name | Secret |
-|---|---|---|
-| 1 | `ANDROID_KEYSTORE_BASE64` | cole o conteúdo copiado no passo 1.1 |
-| 2 | `ANDROID_KEY_ALIAS` | `controle-financeiro` |
-| 3 | `ANDROID_KEY_PASSWORD` | a senha que você digitou no keytool |
-| 4 | `ANDROID_STORE_PASSWORD` | a mesma senha (você usou a mesma nos dois campos) |
-| 5 | `PLAY_SERVICE_ACCOUNT_BASE64` | ⏳ preenchido na Etapa 3 |
+| Secret | Valor |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | cole o conteúdo copiado no passo 1.1 |
+| `ANDROID_KEY_ALIAS` | `controle-financeiro` |
+| `ANDROID_KEY_PASSWORD` | a senha que você digitou no keytool |
+| `ANDROID_STORE_PASSWORD` | a mesma senha |
+
+O 5º secret (`PLAY_SERVICE_ACCOUNT_BASE64`) é cadastrado na Etapa 3.
 
 ### ✅ Checklist Etapa 1
-- [ ] Secret `ANDROID_KEYSTORE_BASE64` criado
-- [ ] Secret `ANDROID_KEY_ALIAS` criado
-- [ ] Secret `ANDROID_KEY_PASSWORD` criado
-- [ ] Secret `ANDROID_STORE_PASSWORD` criado
+- [ ] `ANDROID_KEYSTORE_BASE64` criado
+- [ ] `ANDROID_KEY_ALIAS` criado
+- [ ] `ANDROID_KEY_PASSWORD` criado
+- [ ] `ANDROID_STORE_PASSWORD` criado
 
 ---
 
-## ETAPA 2 — Criar e configurar o app no Play Console
+## ETAPA 2 — Visuais da loja (ícone, feature graphic, screenshots)
 
-**Onde:** https://play.google.com/console
+**Onde:** Play Console → Presença na loja → Ficha da loja principal → aba Recursos
 
-**Tempo estimado:** 40 minutos
+**Tempo:** 20 minutos
 
-> O Play Console exige que você preencha várias seções antes de liberar
-> o "Acesso à API" (necessário para o upload automático via CI).
-> Faça todos os subitens abaixo sem pular nenhum.
+### 2.1 — Ícone 512×512 px
 
-### 2.1 — Criar o app
-
-1. Faça login no Play Console com a conta Google que pagou a taxa
-2. Clique em **"Criar app"** (botão azul, canto superior direito)
-3. Preencha:
-   - **Nome do app:** `Controle Financeiro`
-   - **Idioma padrão:** Português (Brasil)
-   - **App ou jogo:** App
-   - **Gratuito ou pago:** Gratuito
-4. Role até o final, marque as **duas caixas** de conformidade
-5. Clique em **"Criar app"**
-
-Você vai cair no painel do app com uma lista de pendências. Continue abaixo.
-
----
-
-### 2.2 — Store listing (ficha da loja)
-
-**Menu lateral:** Crescimento → Presença na loja → Ficha da loja principal
-
-#### Textos
-
-Cole os textos abaixo nos campos indicados:
-
-**Nome do app** (30 caracteres):
-```
-Controle Financeiro
-```
-
-**Descrição curta** (80 caracteres):
-```
-Controle contas, despesas, receitas e cartões. 100% offline e seguro.
-```
-
-**Descrição completa** (4000 caracteres):
-```
-Organize suas finanças pessoais de forma simples, segura e completamente offline.
-
-Recursos principais:
-• Contas bancárias, poupança, carteira digital e dinheiro em espécie
-• Lançamentos de receitas e despesas com categorias personalizadas
-• Cartões de crédito com controle de limite, compras parceladas e faturas
-• Resumo mensal com saldo, receitas, despesas e faturas em aberto
-• Relatórios de gastos por categoria
-• Transferências entre contas
-• Backup e restauração protegidos por senha
-• Desbloqueio por PIN e biometria (impressão digital / Face ID)
-
-Privacidade em primeiro lugar:
-Sem cadastro, sem internet, sem servidores. Todos os seus dados ficam
-armazenados exclusivamente no seu dispositivo.
-
-Desenvolvido por CBTech.
-```
-
-#### Ícone (512×512 px)
-
-Execute no Terminal para gerar o ícone temporário:
+Execute no Terminal:
 
 ```bash
 sips -z 512 512 \
   ~/Git/controle-financeiro-cbtech-app/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png \
-  --out /tmp/icon-512.png && open /tmp/
+  --out /tmp/icon-512.png
+open /tmp/
 ```
 
-Faça o upload do arquivo `/tmp/icon-512.png` no campo **"Ícone do app"**.
+Faça upload do `/tmp/icon-512.png` no campo **Ícone do aplicativo**.
 
-#### Feature graphic (1024×500 px) — obrigatório
+### 2.2 — Feature graphic 1024×500 px
 
-Acesse https://www.canva.com (gratuito):
-1. Clique em **"Criar design"** → **"Tamanho personalizado"**
-2. Largura: `1024` / Altura: `500` → **"Criar novo design"**
-3. Escolha uma cor de fundo (sugestão: `#0F766E`)
-4. Adicione o texto **"Controle Financeiro"** centralizado em branco
-5. Baixe em PNG e faça o upload no Play Console
+1. Acesse https://www.canva.com → **Criar design** → **Tamanho personalizado**
+2. Largura `1024` / Altura `500` → **Criar novo design**
+3. Fundo cor `#0F766E`
+4. Texto centralizado branco grande: `Controle Financeiro`
+5. Texto menor abaixo: `Organize suas finanças. 100% offline.`
+6. Baixar como **PNG** e fazer upload no campo **Recurso gráfico**
 
-#### Screenshots (mínimo 2)
+### 2.3 — Screenshots (mínimo 2, ideal 4)
 
-Como capturar do app web:
-1. Abra http://localhost:8321/ no Chrome
-2. Pressione **F12** para abrir as DevTools
-3. Clique no ícone de celular (**Toggle device toolbar**)
-4. No seletor de dispositivos, escolha **Pixel 7** (ou similar)
-5. Pressione **Ctrl+Shift+P**, digite `screenshot` e escolha
-   **"Capture full size screenshot"**
-6. Repita para pelo menos 2 telas diferentes (ex: Início e Transações)
-7. Faça o upload das capturas no campo **"Capturas de tela do smartphone"**
+**No Chrome com o app rodando em http://localhost:8321/:**
 
-#### Outros campos obrigatórios
-- **Categoria:** Finanças
-- **Tags:** finanças, controle financeiro, despesas, receitas, orçamento
-- **E-mail de suporte:** seu e-mail (ex: cesarbotas@gmail.com)
-- **Website:** pode deixar em branco ou colocar o GitHub Pages:
-  `https://cesarbotas.github.io/controle-financeiro-cbtech-app/`
+1. Pressione **Cmd+Option+I** para abrir o DevTools
+2. Clique no ícone de celular (Toggle device toolbar)
+3. No seletor de dispositivo escolha **Pixel 7** (ou Galaxy S20 Ultra)
+4. Para cada tela, pressione **Cmd+Shift+P** → digite `screenshot` → **"Capture screenshot"**
+5. Os arquivos vão para a pasta **Downloads**
 
-Clique em **"Salvar"** no topo da página.
+**Telas a capturar:**
 
----
+| # | Tela | Como chegar |
+|---|---|---|
+| 1 | Início com resumo do mês | Tela inicial após login |
+| 2 | Transações com lista | Aba Transações |
+| 3 | Cartões | Aba Cartões |
+| 4 | Relatórios | Aba Relatórios |
 
-### 2.3 — Política de privacidade
+**Verificar tamanho mínimo (1080px):**
 
-**Menu lateral:** Conteúdo do app → Política de privacidade
-
-A política já está publicada pelo workflow do GitHub Pages. A URL é:
-```
-https://cesarbotas.github.io/controle-financeiro-cbtech-app/privacy-policy.html
+```bash
+sips -g pixelWidth -g pixelHeight ~/Downloads/screenshot*.png
 ```
 
-> Se o Pages ainda não publicou (pode levar 2–5 min após o último push),
-> verifique em: https://github.com/cesarbotas/controle-financeiro-cbtech-app/actions
+Se for menor que 1080px, redimensione:
 
-1. Cole a URL no campo indicado
-2. Clique em **"Salvar"**
+```bash
+# Para cada arquivo, ajuste o nome conforme necessário
+sips -z 2340 1080 ~/Downloads/screenshot-01-inicio.png \
+  --out ~/Downloads/screenshot-01-inicio-ok.png
+```
 
----
-
-### 2.4 — Classificação de conteúdo
-
-**Menu lateral:** Conteúdo do app → Classificação de conteúdo
-
-1. Clique em **"Iniciar questionário"**
-2. Informe seu e-mail
-3. **Categoria do app:** Utilitários / Produtividade
-4. Nas perguntas seguintes, responda **"Não"** para todas
-   (violência, conteúdo adulto, jogos de azar, etc.)
-5. Clique em **"Calcular classificação"**
-6. Clique em **"Aplicar classificação"**
-
----
-
-### 2.5 — Público-alvo
-
-**Menu lateral:** Conteúdo do app → Público-alvo e conteúdo
-
-1. Faixa etária: marque **18 e mais**
-   > Marcar 18+ elimina várias declarações extras obrigatórias
-2. **O app atrai crianças involuntariamente?** → Não
-3. Clique em **"Próximo"** → **"Salvar"**
-
----
-
-### 2.6 — Segurança dos dados
-
-**Menu lateral:** Conteúdo do app → Segurança dos dados
-
-1. Clique em **"Começar"**
-2. **O app coleta ou compartilha dados do usuário?** → **Não**
-3. **O app usa criptografia?** → **Sim**
-   - Tipo: criptografia padrão do Android / AES
-4. **O app segue a política de Famílias?** → **Não**
-5. Clique em **"Próximo"** em cada tela e ao final **"Salvar"**
-
----
-
-### 2.7 — Anúncios
-
-**Menu lateral:** Conteúdo do app → Anúncios
-
-O app ainda **não tem anúncios** nesta versão. O AdMob será integrado
-numa etapa futura (branch `feature/premium-admob`) com modelo freemium:
-anúncios intersticiais removíveis com compra única de R$ 9,99.
-
-Por enquanto selecione:
-> **"Não, o app não contém anúncios"**
-
-Clique em **"Salvar"**.
-
-> ⚠️ Quando o AdMob for integrado, volte aqui e mude para
-> **"Sim, o app contém anúncios"** e declare o tipo (intersticial)
-> e a rede (AdMob). Ver
-> [PARTE-2C-DECLARACOES-PLAY-CONSOLE.md](PARTE-2C-DECLARACOES-PLAY-CONSOLE.md).
-
----
-
-### 2.8 — Acesso a dados (login Google)
-
-**Menu lateral:** Conteúdo do app → Acesso a dados
-
-O app usa o Google apenas para o backup opcional no Google Drive.
-Não há login obrigatório.
-
-1. Clique em **"Adicionar instruções de acesso"**
-2. **O app requer login?** → **Não**
-3. **Alguma funcionalidade requer login?** → **Sim**
-   - Funcionalidade: **Backup no Google Drive**
-   - Tipo de conta: **Google**
-4. No campo de instruções de teste, escreva:
-   ```
-   O login com Google é opcional, usado só para backup no Drive.
-   Para testar sem login: abra o app, crie um perfil local e use
-   normalmente. Para testar o backup: Configurações → Backup →
-   Enviar para o Google Drive.
-   ```
-5. Clique em **"Salvar"**
-
----
-
-### 2.9 — Informações do app (contato)
-
-**Menu lateral:** Conteúdo do app → Informações do app
-
-Preencha:
-- **E-mail:** seu e-mail
-- Clique em **"Salvar"**
-
----
+Faça upload das capturas no campo **Capturas de tela do telefone**.
 
 ### ✅ Checklist Etapa 2
-- [ ] App criado no Play Console
-- [ ] Store listing preenchido (textos, ícone, feature graphic, screenshots)
-- [ ] Política de privacidade cadastrada
-- [ ] Classificação de conteúdo concluída
-- [ ] Público-alvo definido (18+)
-- [ ] Segurança dos dados preenchida (sem coleta)
-- [ ] Anúncios declarados (sem anúncios na versão atual)
-- [ ] Acesso a dados preenchido (login Google opcional para backup)
-- [ ] Informações de contato preenchidas
-
-> Para detalhes sobre as declarações de Anúncios e Login, consulte:
-> [PARTE-2C-DECLARACOES-PLAY-CONSOLE.md](PARTE-2C-DECLARACOES-PLAY-CONSOLE.md)
+- [ ] Ícone 512×512 enviado
+- [ ] Feature graphic 1024×500 enviado
+- [ ] Mínimo 2 screenshots enviadas
+- [ ] Ficha da loja salva (botão Salvar no topo)
 
 ---
 
-## ETAPA 3 — Criar a service account e vincular no Play Console
+## ETAPA 3 — Service account (upload automático via CI)
 
-**Tempo estimado:** 20 minutos
+**Tempo:** 20 minutos
 
-> Esta etapa só é possível **após completar a Etapa 2**. O Play Console
-> bloqueia o "Acesso à API" enquanto as seções obrigatórias não estiverem
-> preenchidas.
+> ⚠️ Esta etapa requer que a Etapa 2 esteja completa. O Play Console
+> só libera **Configuração → Acesso à API** depois que a ficha da
+> loja e todas as declarações estiverem preenchidas e salvas.
 
 ### 3.1 — Acessar o Google Cloud Console
 
 **Onde:** https://console.cloud.google.com
 
 1. Faça login com a **mesma conta Google** do Play Console
-2. No seletor de projetos (topo da página, ao lado do logo):
-   - Se aparecer um projeto já vinculado ao Play → selecione ele
-   - Se não aparecer nenhum → clique em **"Novo Projeto"**:
-     - Nome: `controle-financeiro-ci`
-     - Clique em **"Criar"**
-     - Aguarde 20 segundos e selecione o projeto criado
-
----
+2. No seletor de projetos (topo):
+   - Se aparecer um projeto vinculado ao Play → selecione ele
+   - Se não → clique em **"Novo Projeto"** → nome `controle-financeiro-ci` → **"Criar"**
 
 ### 3.2 — Ativar a API do Google Play
 
-1. No menu lateral (ícone ≡), clique em:
-   **"APIs e serviços"** → **"Biblioteca"**
-2. Na barra de busca, digite:
-   ```
-   Google Play Android Developer API
-   ```
-3. Clique no resultado que aparecer
-4. Clique em **"Ativar"**
-   > Se o botão mostrar "Gerenciar" em vez de "Ativar", a API já está
-   > ativa — pode prosseguir
-
----
+1. Menu ≡ → **"APIs e serviços"** → **"Biblioteca"**
+2. Busque: `Google Play Android Developer API`
+3. Clique no resultado → **"Ativar"**
+   (se mostrar "Gerenciar", já está ativa — pode prosseguir)
 
 ### 3.3 — Criar a service account
 
-1. No menu lateral clique em:
-   **"IAM e administrador"** → **"Contas de serviço"**
-2. Clique em **"+ Criar conta de serviço"** (topo da página)
+1. Menu ≡ → **"IAM e administrador"** → **"Contas de serviço"**
+2. Clique em **"+ Criar conta de serviço"**
 3. Preencha:
    - **Nome:** `github-actions-play`
-   - **ID:** será preenchido automaticamente
    - **Descrição:** `Upload automático via GitHub Actions`
 4. Clique em **"Criar e continuar"**
-5. Na etapa **"Conceder acesso ao projeto"** — **não selecione nenhum papel**
-   (o papel é atribuído no Play Console, não aqui)
-6. Clique em **"Continuar"** e depois em **"Concluído"**
-
----
+5. Na etapa de papel → **não selecione nenhum** → clique em **"Continuar"** → **"Concluído"**
 
 ### 3.4 — Gerar a chave JSON
 
-1. Na lista de contas de serviço, clique no e-mail da conta
-   `github-actions-play@...` que acabou de criar
-2. Clique na aba **"Chaves"**
-3. Clique em **"Adicionar chave"** → **"Criar nova chave"**
-4. Selecione **JSON** e clique em **"Criar"**
-5. O arquivo `.json` é baixado automaticamente para o Mac
-6. Renomeie para `play-service-account.json` e mova para local seguro
-
----
+1. Na lista, clique no e-mail da conta `github-actions-play@...`
+2. Aba **"Chaves"** → **"Adicionar chave"** → **"Criar nova chave"**
+3. Selecione **JSON** → **"Criar"**
+4. O arquivo `.json` baixa automaticamente
 
 ### 3.5 — Vincular no Play Console
 
 **Onde:** https://play.google.com/console
 
-1. No menu lateral, role até o final e clique em:
-   **"Configuração"** → **"Acesso à API"**
+1. Menu lateral → **"Configuração"** → **"Acesso à API"**
 
-   > ⚠️ Se esta opção ainda não aparecer ou mostrar pendências,
-   > volte na Etapa 2 e confirme que todos os 8 itens do checklist
-   > estão completos. O Play Console exige que o store listing,
-   > política de privacidade, classificação, público-alvo, segurança
-   > de dados e anúncios estejam todos preenchidos.
+   > Se a opção não aparecer: volte e confirme que a Etapa 2 está
+   > completa com todos os itens salvos.
+   >
+   > Se aparecer mensagem de projeto não vinculado: clique no link
+   > **"Ir para o Google Cloud Console"** dentro do Play Console —
+   > isso abre o projeto **correto**. Recrie a service account
+   > **nesse** projeto (não em outro) e volte aqui.
 
-2. Você verá a seção **"Contas de serviço"**. A conta
-   `github-actions-play` deve aparecer na lista.
-
-   > Se não aparecer: clique em **"Saiba como criar contas de serviço"**
-   > — esse link abre o Cloud Console **no projeto correto** vinculado
-   > ao Play. Recrie a service account nesse projeto.
-
-3. Na linha da sua service account, clique em **"Conceder acesso"**
-
-4. Na tela de permissões, marque:
-   - ✅ **Gerenciar versões de teste** (alpha, beta, internal)
-   - ✅ **Gerenciar versões de produção**
-
-5. Clique em **"Convidar usuário"** (ou **"Aplicar"** / **"Salvar"**
-   conforme a versão do console)
-
-6. Aguarde a mensagem de confirmação. A propagação leva até 5 minutos.
-
----
+2. Encontre `github-actions-play` na lista → clique em **"Conceder acesso"**
+3. Marque:
+   - ✅ Gerenciar versões de teste
+   - ✅ Gerenciar versões de produção
+4. Clique em **"Convidar usuário"** / **"Salvar"**
+5. Aguarde até 5 minutos para propagar
 
 ### 3.6 — Cadastrar o secret no GitHub
 
 ```bash
-# Converte o JSON para base64 e copia para o clipboard
 base64 -i ~/Downloads/play-service-account.json | pbcopy
 ```
 
-1. Acesse:
-   https://github.com/cesarbotas/controle-financeiro-cbtech-app/settings/secrets/actions
-2. Clique em **"New repository secret"**
-3. **Name:** `PLAY_SERVICE_ACCOUNT_BASE64`
-4. **Secret:** cole (Cmd+V)
-5. Clique em **"Add secret"**
+Acesse https://github.com/cesarbotas/controle-financeiro-cbtech-app/settings/secrets/actions
+→ **"New repository secret"**
+→ Nome: `PLAY_SERVICE_ACCOUNT_BASE64`
+→ Cole (Cmd+V) → **"Add secret"**
 
-Depois de cadastrado, apague o JSON do Mac:
+Depois apague o JSON do Mac:
+
 ```bash
 rm ~/Downloads/play-service-account.json
 ```
@@ -406,37 +204,27 @@ rm ~/Downloads/play-service-account.json
 ### ✅ Checklist Etapa 3
 - [ ] API do Google Play Android Developer ativada
 - [ ] Service account `github-actions-play` criada
-- [ ] Chave JSON gerada e baixada
-- [ ] Service account vinculada no Play Console com permissão de upload
-- [ ] Secret `PLAY_SERVICE_ACCOUNT_BASE64` cadastrado no GitHub
+- [ ] Chave JSON gerada
+- [ ] Service account vinculada no Play Console
+- [ ] Secret `PLAY_SERVICE_ACCOUNT_BASE64` cadastrado
 - [ ] JSON apagado do Mac
 
 ---
 
-## ETAPA 4 — Primeiro release (tag v1.0.0)
+## ETAPA 4 — Primeiro upload via CI (tag v1.0.0)
 
-**Tempo estimado:** 15 minutos + build do CI (~5 min)
+**Tempo:** 15 minutos + ~5 min de build
 
-> Execute apenas quando as Etapas 1, 2 e 3 estiverem com todos os
-> checklists completos.
+> Execute somente quando as Etapas 1, 2 e 3 estiverem completas.
 
-### 4.1 — Verificar a versão no pubspec.yaml
+### 4.1 — Verificar versão
 
 ```bash
 grep "^version" ~/Git/controle-financeiro-cbtech-app/pubspec.yaml
+# Deve mostrar: version: 1.0.0+1
 ```
 
-Deve mostrar `version: 1.0.0+1`. Se não estiver assim:
-
-```bash
-cd ~/Git/controle-financeiro-cbtech-app
-sed -i '' 's/^version:.*/version: 1.0.0+1/' pubspec.yaml
-git add pubspec.yaml
-git commit -m "chore: versão 1.0.0+1 para o primeiro release"
-git push
-```
-
-### 4.2 — Garantir que está na branch main
+### 4.2 — Garantir que está na main com tudo atualizado
 
 ```bash
 cd ~/Git/controle-financeiro-cbtech-app
@@ -452,106 +240,180 @@ git push origin v1.0.0
 
 ### 4.4 — Acompanhar o workflow
 
-Acesse:
-https://github.com/cesarbotas/controle-financeiro-cbtech-app/actions
+Acesse: https://github.com/cesarbotas/controle-financeiro-cbtech-app/actions
 
-Vai aparecer o workflow **"Android Release (Play Store)"** rodando.
-Dois jobs:
-- `Build & Sign AAB` — compila e assina (~3 min)
-- `Publish to Play Store` — faz o upload (~1 min)
+Aguarde o workflow **"Android Release (Play Store)"** — dois jobs:
+- `Build & Sign AAB` (~3 min)
+- `Publish to Play Store` (~1 min)
 
-Se algum job falhar, veja a seção de erros no final deste guia.
+Quando ficar verde ✅, o AAB aparece em:
+Play Console → **Testing → Internal testing**
 
 ### ✅ Checklist Etapa 4
-- [ ] `pubspec.yaml` em `version: 1.0.0+1`
-- [ ] Branch `main` atualizada
 - [ ] Tag `v1.0.0` publicada
-- [ ] Workflow `Build & Sign AAB` verde ✅
-- [ ] Workflow `Publish to Play Store` verde ✅
-- [ ] Release visível no Play Console → Testing → Internal testing
+- [ ] Workflow `Build & Sign AAB` verde
+- [ ] Workflow `Publish to Play Store` verde
+- [ ] Release visível no Play Console → Internal testing
 
 ---
 
-## ETAPA 5 — Da faixa interna para produção
+## ETAPA 5 — Teste fechado (obrigatório para produção)
 
-**Tempo estimado:** 30 minutos + revisão do Google (1–7 dias)
+**Tempo:** mínimo 14 dias corridos
 
-### 5.1 — Testar na faixa interna
+> O Google exige teste fechado com **pelo menos 12 testadores** por
+> **pelo menos 14 dias** antes de liberar o acesso à produção.
+> Este é o maior gargalo de tempo do processo.
 
-1. Play Console → **Testing → Internal testing**
-2. Clique em **"Gerenciar testadores"**
-3. Adicione seu e-mail como testador
-4. Clique em **"Copiar link"** e abra no celular Android
-5. Instale o app e valide:
-   - Abre normalmente
-   - PIN e biometria funcionam
-   - Lançamentos salvam e aparecem
-   - Ícone correto na tela inicial
+### 5.1 — Criar o teste fechado
 
-### 5.2 — Preencher as notas de release
+1. Play Console → **Testing → Closed testing** → **"Criar faixa"**
+2. Nome da faixa: `alpha`
+3. Clique em **"Criar"**
 
-1. Play Console → Production → Clique no release `v1.0.0`
-2. Campo **"O que há de novo nesta versão"** (pt-BR):
-```
-Versão inicial do Controle Financeiro.
+### 5.2 — Adicionar o AAB ao teste fechado
 
-• Contas bancárias e transferências
-• Receitas e despesas com categorias
-• Cartões de crédito com faturas e parcelamento
-• Resumo mensal e relatórios
-• Backup protegido por senha
-• Tema claro e escuro
-```
+1. Clique em **"Criar nova versão"**
+2. Selecione o AAB `v1.0.0` já carregado (ou faça upload manual)
+3. Preencha as notas de release:
+   ```
+   Versão inicial — Controle Financeiro CBTech
+   • Contas, receitas, despesas e cartões de crédito
+   • Relatórios mensais
+   • Backup protegido por senha
+   • Tema claro e escuro
+   ```
+4. Clique em **"Salvar"** → **"Revisar versão"** → **"Iniciar implementação"**
 
-### 5.3 — Enviar para revisão
+### 5.3 — Adicionar 12 testadores
 
-1. Play Console → Production → **"Criar release"**
-2. Selecione o AAB `v1.0.0` já carregado
-3. Adicione as notas de release (passo 5.2)
-4. Clique em **"Revisar release"**
-5. Clique em **"Começar a implementação para produção"**
+1. Na faixa alpha → aba **"Testadores"**
+2. Clique em **"Criar lista de e-mails"**
+3. Nome da lista: `testadores-alpha`
+4. Adicione os e-mails dos 12 testadores (podem ser conhecidos, família, amigos)
+   - Precisam ter conta Google
+   - Precisam aceitar o convite pelo link opt-in
+5. Clique em **"Salvar alterações"**
+6. Copie o **link de opt-in** e envie para os 12 testadores
 
-A primeira revisão de conta nova leva de **1 a 7 dias úteis**.
-O status aparece no Play Console → Overview.
+> 💡 Dica: Use o seu próprio e-mail + e-mails de pessoas próximas.
+> Os testadores só precisam aceitar o convite — não precisam usar o app.
+> Mas é melhor se usarem para coletar feedback real.
+
+### 5.4 — Aguardar 14 dias
+
+O Play Console mostra o contador:
+- **"X testador(es) está(ão) participando no momento"**
+- **"Testando há X dias"**
+
+Ambos precisam atingir os critérios antes de solicitar produção.
 
 ### ✅ Checklist Etapa 5
-- [ ] App testado na faixa interna no celular
-- [ ] Notas de release escritas em pt-BR
-- [ ] Release enviado para revisão de produção
-- [ ] Aguardando aprovação do Google
+- [ ] Faixa alpha criada
+- [ ] AAB `v1.0.0` publicado na faixa alpha
+- [ ] Lista de e-mails criada com 12+ testadores
+- [ ] Link opt-in enviado para todos
+- [ ] 12+ testadores aceitaram o convite (aparecem como "participando")
+- [ ] 14 dias de teste concluídos
+
+---
+
+## ETAPA 6 — Solicitar acesso de produção
+
+**Tempo:** 30 minutos + revisão do Google (1–7 dias)
+
+> Só disponível após a Etapa 5 completa (12 testadores, 14 dias).
+
+### 6.1 — Verificar pré-requisitos no painel
+
+Play Console → **Painel** → seção **"Produção"**
+
+Todos os itens devem aparecer com ✅ verde:
+- Publicar uma versão de teste fechado ✅
+- Pelo menos 12 testadores ✅
+- Teste fechado por 14 dias ✅
+
+### 6.2 — Criar o release de produção
+
+1. Play Console → **Production** → **"Criar release"**
+2. Selecione o AAB `v1.0.0`
+3. Notas de release (pt-BR):
+   ```
+   Versão inicial do Controle Financeiro.
+
+   • Contas bancárias, poupança e carteiras
+   • Receitas e despesas com categorias
+   • Cartões de crédito com faturas e parcelamento
+   • Resumo mensal e relatórios de gastos
+   • Backup criptografado por senha
+   • Tema claro e escuro
+   • 100% offline — seus dados ficam só no seu dispositivo
+   ```
+4. Clique em **"Revisar release"**
+
+### 6.3 — Responder o questionário de produção
+
+O Play Console vai fazer perguntas sobre o teste fechado:
+- Quantos usuários testaram? → `12` (ou mais)
+- Por quantos dias? → `14` (ou mais)
+- Recebeu feedback? → Descreva brevemente
+- Corrigiu problemas encontrados? → Sim / Não
+
+### 6.4 — Enviar para revisão
+
+Clique em **"Começar a implementação para produção"**.
+
+A primeira revisão leva de **1 a 7 dias úteis**.
+Acompanhe em Play Console → **Overview** (vai mostrar "Em análise").
+
+### ✅ Checklist Etapa 6
+- [ ] 3 pré-requisitos de produção verdes no painel
+- [ ] Release de produção criado com notas em pt-BR
+- [ ] Questionário de produção respondido
+- [ ] Enviado para revisão
+- [ ] Aprovado pelo Google ✅
 
 ---
 
 ## Erros comuns e soluções
 
-| Erro no workflow | Causa | Solução |
+| Erro | Causa | Solução |
 |---|---|---|
 | `Gradle version too low` | Gradle desatualizado | já corrigido para 9.3.1 |
-| `Invalid keystore` | Base64 incorreto ou truncado | regerar: `base64 -i release.keystore \| pbcopy` e atualizar o secret |
-| `Wrong password` | Senha errada no secret | conferir `ANDROID_KEY_PASSWORD` e `ANDROID_STORE_PASSWORD` |
-| `Google Play API not enabled` | API não ativada no Cloud | Etapa 3.2 |
-| `403 Permission denied` | Service account sem papel | Etapa 3.5 — verificar permissões |
-| `Package not found` | App não criado no Play Console | Etapa 2.1 |
-| `Version code already used` | versionCode repetido | aumentar o `+N` no `pubspec.yaml` |
-| `Upload not found` | Secret `PLAY_SERVICE_ACCOUNT_BASE64` vazio | cadastrar o secret (Etapa 3.6) |
+| `Invalid keystore` | Base64 incorreto | regenerar: `base64 -i release.keystore \| pbcopy` |
+| `Wrong password` | Senha errada no secret | conferir `ANDROID_KEY_PASSWORD` |
+| `Google Play API not enabled` | API não ativada | Etapa 3.2 |
+| `403 Permission denied` | Service account sem papel | Etapa 3.5 |
+| `Package not found` | App não criado no Play Console | Etapa 2 |
+| `Version code already used` | versionCode repetido | aumentar `+N` no pubspec.yaml |
+| Acesso à API não aparece | Ficha da loja incompleta | completar Etapa 2 e salvar tudo |
+| Menos de 12 testadores | Link opt-in não aceito | reenviar link, confirmar aceite |
 
 ---
 
-## Próximos releases (após o v1.0.0)
+## Próximos releases após v1.0.0
 
-Para qualquer update futuro:
+```bash
+# 1. Atualizar versão — o +N SEMPRE precisa crescer
+# pubspec.yaml: version: 1.0.1+2
 
-1. Atualize a versão no `pubspec.yaml` — o `+N` precisa sempre crescer:
-   ```
-   version: 1.0.1+2   ← próximo release
-   version: 1.0.2+3   ← o seguinte
-   ```
-2. Faça commit e push na `main`
-3. Crie a tag:
-   ```bash
-   git tag v1.0.1 && git push origin v1.0.1
-   ```
-4. O CI gera o AAB, assina e envia automaticamente para a faixa interna
-5. No Play Console, promova para produção quando quiser
+# 2. Commit e push na main
+git add pubspec.yaml && git commit -m "chore: versão 1.0.1+2" && git push
 
-A revisão dos updates subsequentes costuma levar horas, não dias.
+# 3. Tag
+git tag v1.0.1 && git push origin v1.0.1
+
+# 4. CI gera e envia para faixa interna automaticamente
+# 5. Play Console → promover para produção quando pronto
+```
+
+A revisão de updates subsequentes costuma levar horas, não dias.
+
+---
+
+## Modelo freemium (próxima fase)
+
+Após a publicação do v1.0.0, o modelo de anúncios com remoção por
+compra única (R$ 9,99) será desenvolvido na branch `feature/premium-admob`.
+
+Consulte: [docs/lojas/PREMIUM-ADMOB.md](../PREMIUM-ADMOB.md)
