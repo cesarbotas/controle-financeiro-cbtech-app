@@ -108,6 +108,6 @@ jobs:
         with:
           serviceAccountJson: play-service-account.json
           packageName: com.cbtech.controlefinanceiro
-          releaseFile: build/app/outputs/bundle/release/app-release.aab
-          track: ${{ github.event_name == 'workflow_dispatch' && inputs.track || 'internal' }}
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          tracks: ${{ github.event_name == 'workflow_dispatch' && inputs.track || 'internal' }}
           status: completed
