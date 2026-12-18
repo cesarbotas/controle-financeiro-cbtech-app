@@ -42,6 +42,7 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
         run: |
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          echo "✓ Keystore decodificado ($(wc -c < android/app/release.keystore) bytes)"
 
       - name: Write key.properties
         env:
@@ -55,10 +56,8 @@ jobs:
           keyAlias=${ANDROID_KEY_ALIAS}
           keyPassword=${ANDROID_KEY_PASSWORD}
           EOF
-          # Remove espaços/tabs no início de cada linha gerados pelo heredoc
           sed -i 's/^[[:space:]]*//' android/key.properties
-          echo "key.properties gerado:"
-          cat android/key.properties
+          echo "✓ key.properties gerado (alias: ${ANDROID_KEY_ALIAS})"
 
       - name: Install dependencies
         run: flutter pub get
@@ -90,18 +89,78 @@ jobs:
           name: app-release-aab
           path: build/app/outputs/bundle/release
 
-      - name: Write service account
+      - name: Write and validate service account
         env:
           PLAY_SERVICE_ACCOUNT_BASE64: ${{ secrets.PLAY_SERVICE_ACCOUNT_BASE64 }}
         run: |
-          # Remove eventuais quebras de linha do base64 antes de decodificar
           echo "$PLAY_SERVICE_ACCOUNT_BASE64" | tr -d '\n' | base64 --decode > play-service-account.json
-          # Validar que o JSON foi gerado corretamente
-          if ! python3 -c "import json,sys; json.load(open('play-service-account.json'))" 2>/dev/null; then
-            echo "ERRO: play-service-account.json inválido. Verifique o secret PLAY_SERVICE_ACCOUNT_BASE64."
-            exit 1
-          fi
-          echo "✓ Service account JSON válido"
+
+          # Valida JSON e exibe diagnóstico (sem expor dados sensíveis)
+          python3 - << 'EOF'
+          import json, sys
+          try:
+              data = json.load(open("play-service-account.json"))
+              print("✓ JSON válido")
+              print("  client_email:", data.get("client_email"))
+              print("  project_id  :", data.get("project_id"))
+              print("  type        :", data.get("type"))
+              if data.get("type") != "service_account":
+                  print("ERRO: type não é 'service_account'")
+                  sys.exit(1)
+          except Exception as e:
+              print("ERRO: JSON inválido —", e)
+              sys.exit(1)
+          EOF
+
+      - name: Test Play API permission
+        run: |
+          pip install google-auth --quiet
+          python3 - << 'EOF'
+          import json, sys, urllib.request, urllib.error
+          import google.auth.transport.requests
+          from google.oauth2 import service_account
+
+          creds = service_account.Credentials.from_service_account_file(
+              "play-service-account.json",
+              scopes=["https://www.googleapis.com/auth/androidpublisher"])
+          creds.refresh(google.auth.transport.requests.Request())
+          print("✓ Token OAuth obtido")
+
+          pkg = "com.cbtech.controlefinanceiro"
+          url = f"https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{pkg}/edits"
+          req = urllib.request.Request(
+              url, method="POST",
+              headers={"Authorization": f"Bearer {creds.token}", "Content-Type": "application/json"},
+              data=b"{}")
+          try:
+              resp = urllib.request.urlopen(req)
+              body = json.loads(resp.read())
+              edit_id = body["id"]
+              print(f"✓ Edit criado (id={edit_id}) — PERMISSÃO OK")
+              # Cancela o edit para não deixar aberto
+              urllib.request.urlopen(urllib.request.Request(
+                  f"{url}/{edit_id}:delete", method="DELETE",
+                  headers={"Authorization": f"Bearer {creds.token}"}))
+              print("✓ Edit cancelado (cleanup)")
+          except urllib.error.HTTPError as e:
+              err = json.loads(e.read().decode())
+              code = err.get("error", {}).get("code", e.code)
+              msg  = err.get("error", {}).get("message", "")
+              print(f"✗ ERRO {code}: {msg}")
+              if code == 403:
+                  print()
+                  print("CAUSA: service account sem permissão no Play Console.")
+                  print("SOLUÇÃO: Play Console → Usuários e permissões →")
+                  print(f"  Editar '{creds.service_account_email}' →")
+                  print("  Permissões do app → Controle Financeiro →")
+                  print("  Marcar: Lançar em faixas de teste + Enviar para produção")
+                  sys.exit(1)
+              elif code == 404:
+                  print()
+                  print("CAUSA: app com.cbtech.controlefinanceiro não existe no Play Console.")
+                  print("SOLUÇÃO: Criar o app no Play Console antes do primeiro upload.")
+                  sys.exit(1)
+          EOF
 
       - name: Deploy to Play Store
         uses: r0adkll/upload-google-play@v1
